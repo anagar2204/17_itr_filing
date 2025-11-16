@@ -19,6 +19,7 @@ import testUserRoutes from './routes/testUserRoutes';
 import dataValidationRoutes from './routes/dataValidationRoutes';
 import interestSummaryRoutes from './routes/interestSummary';
 import deductionsRoutes from './routes/deductionsRoutes';
+import mockDataRoutes from './routes/mockDataRoutes';
 
 dotenv.config();
 
@@ -95,6 +96,7 @@ app.use('/api/test-users', testUserRoutes);
 app.use('/api/data-validation', dataValidationRoutes);
 app.use('/api/v1/interest-summary', interestSummaryRoutes);
 app.use('/api/v1/deductions', deductionsRoutes);
+app.use('/api/mock-data', mockDataRoutes);
 
 // Capital gains routes
 const capitalGainsRoutes = require('./routes/capitalGains');

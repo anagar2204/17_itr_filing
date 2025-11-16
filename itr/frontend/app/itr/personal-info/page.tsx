@@ -1,11 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTheme } from '@/components/ThemeProvider'
 import ITRStepper from '../components/ITRStepper'
 import { User, Phone, Mail, MapPin, CreditCard, ChevronDown, ChevronUp, ArrowRight, HelpCircle } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { mockPersonalInfo } from '@/lib/mockData'
 
 interface PersonalInfoData {
   firstName: string
@@ -30,24 +31,12 @@ export default function PersonalInfoPage() {
   const { theme } = useTheme()
   const router = useRouter()
   
-  const [formData, setFormData] = useState<PersonalInfoData>({
-    firstName: '',
-    middleName: '',
-    lastName: '',
-    dob: '',
-    fatherName: '',
-    aadhaar: '',
-    pan: '',
-    mobile: '',
-    email: '',
-    doorNo: '',
-    street: '',
-    locality: '',
-    pincode: '',
-    city: '',
-    state: '',
-    country: 'India'
-  })
+  const [formData, setFormData] = useState<PersonalInfoData>(mockPersonalInfo)
+
+  // Auto-populate form with mock data on component mount
+  useEffect(() => {
+    setFormData(mockPersonalInfo)
+  }, [])
 
   const [expandedSections, setExpandedSections] = useState({
     personal: true,

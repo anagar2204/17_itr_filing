@@ -16,6 +16,7 @@ import {
   Calculator,
   Info
 } from 'lucide-react'
+import { mockTaxSavings, mockApiResponses } from '@/lib/mockData'
 
 interface TaxSavingCard {
   id: string
@@ -40,7 +41,7 @@ export default function TaxSavingsPage() {
       title: 'Section 80C Deductions',
       description: 'PPF, ELSS, Life Insurance, Home Loan Principal',
       icon: <Shield className="h-6 w-6" />,
-      added: false,
+      added: true, // Auto-populated with mock data
       color: '#16A34A',
       maxSaving: '₹1.5 Lakh'
     },
@@ -49,7 +50,7 @@ export default function TaxSavingsPage() {
       title: 'Section 80D - Health Insurance',
       description: 'Medical insurance premiums for self and family',
       icon: <Heart className="h-6 w-6" />,
-      added: false,
+      added: true, // Auto-populated with mock data
       color: '#DC2626',
       maxSaving: '₹1 Lakh'
     },
@@ -58,7 +59,7 @@ export default function TaxSavingsPage() {
       title: 'Taxes Paid (TDS/TCS)',
       description: 'Upload Form 26AS for automatic TDS credit',
       icon: <Receipt className="h-6 w-6" />,
-      added: false,
+      added: true, // Auto-populated with mock data
       color: '#2563EB'
     },
     {
@@ -66,7 +67,7 @@ export default function TaxSavingsPage() {
       title: 'Carry Forward Losses',
       description: 'Business losses, capital losses from previous years',
       icon: <TrendingDown className="h-6 w-6" />,
-      added: false,
+      added: true, // Auto-populated with mock data
       color: '#7C3AED'
     },
     {
@@ -74,15 +75,15 @@ export default function TaxSavingsPage() {
       title: 'Other Deductions',
       description: '80E, 80G, 80TTA, 80TTB and more',
       icon: <FileText className="h-6 w-6" />,
-      added: false,
+      added: true, // Auto-populated with mock data
       color: '#EA580C'
     }
   ])
 
   const [summary, setSummary] = useState({
-    totalDeductions: 0,
-    totalTaxesPaid: 0,
-    estimatedRefund: 0
+    totalDeductions: mockApiResponses.taxSavings.summary.totalDeductions,
+    totalTaxesPaid: mockApiResponses.taxCalculation.data.tdsPaid + mockApiResponses.taxCalculation.data.advanceTaxPaid,
+    estimatedRefund: mockApiResponses.taxCalculation.data.refund
   })
 
   useEffect(() => {

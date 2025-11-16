@@ -4,9 +4,19 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTheme } from '@/components/ThemeProvider'
 import ITRStepper from '../components/ITRStepper'
-import { CheckCircle, ArrowLeft, FileCheck, TrendingUp, DollarSign, Award, Download, Send } from 'lucide-react'
+import { CheckCircle, ArrowLeft, FileCheck, TrendingUp, DollarSign, Award, Download, Send, User, Briefcase, Home, Bitcoin, FileText } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Image from 'next/image'
+import { 
+  mockApiResponses, 
+  mockPersonalInfo, 
+  mockIncomeSources, 
+  mockTaxSavings, 
+  section80CDetails, 
+  section80DDetails, 
+  taxPayments 
+} from '@/lib/mockData'
+import { getMockData } from '@/lib/mockDataApi'
 
 interface TaxSummaryData {
   auditId: string
@@ -23,74 +33,71 @@ export default function TaxSummaryPage() {
   const [summaryData, setSummaryData] = useState<TaxSummaryData | null>(null)
   const [loading, setLoading] = useState(true)
   const [animatedSavings, setAnimatedSavings] = useState(0)
+  const [mockData, setMockData] = useState<any>(null)
 
-  // Fetch tax summary from backend
+  // Fetch dynamic mock data from backend
   useEffect(() => {
-    const fetchTaxSummary = async () => {
+    const loadMockTaxSummary = async () => {
       try {
-        const response = await fetch('/api/itr/summary', {
-          headers: {
-            'user-id': 'default-user'
-          }
-        })
+        // Try to fetch dynamic mock data from backend first
+        const mockDataResponse = await getMockData('demo-user')
         
-        if (response.ok) {
-          const data = await response.json()
-          setSummaryData(data.data)
+        let mockDataResult
+        if (mockDataResponse.success && mockDataResponse.data) {
+          // Use dynamic mock data from backend
+          mockDataResult = mockDataResponse.data
         } else {
-          // Fallback data if API fails
-          setSummaryData({
-            auditId: 'DEMO-AUDIT-123',
-            newRegime: {
-              breakdown: {
-                totalTaxLiability: 73500,
-                totalIncome: 1200000,
-                taxableIncome: 1050000,
-                refundDue: 13500
-              }
-            },
-            oldRegime: {
-              breakdown: {
-                totalTaxLiability: 95000,
-                totalIncome: 1200000,
-                taxableIncome: 1050000,
-                refundDue: -8500
-              }
-            },
-            recommended: 'new',
-            savings: 21500
-          })
+          // Fallback to static mock data
+          mockDataResult = {
+            personalInfo: mockPersonalInfo,
+            incomeSources: mockIncomeSources,
+            taxSavings: mockTaxSavings,
+            calculations: {
+              totalIncome: 2887600,
+              totalDeductions: 193500,
+              taxableIncome: 2694100,
+              taxLiabilityOld: 723000,
+              taxLiabilityNew: 812000,
+              taxPayable: 492000,
+              refund: 0
+            }
+          }
         }
-      } catch (error) {
-        console.error('Failed to fetch tax summary:', error)
-        // Use fallback data
+        
+        setMockData(mockDataResult)
+        
+        // Simulate API delay
+        await new Promise(resolve => setTimeout(resolve, 1500))
+        
         setSummaryData({
-          auditId: 'DEMO-AUDIT-123',
+          auditId: 'TAX-GENIE-2024-001',
           newRegime: {
             breakdown: {
-              totalTaxLiability: 73500,
-              totalIncome: 1200000,
-              taxableIncome: 1050000,
-              refundDue: 13500
+              totalTaxLiability: mockDataResult.calculations.taxLiabilityNew,
+              totalIncome: mockDataResult.calculations.totalIncome,
+              taxableIncome: mockDataResult.calculations.totalIncome, // New regime doesn't allow most deductions
+              refundDue: mockDataResult.calculations.refund
             }
           },
           oldRegime: {
             breakdown: {
-              totalTaxLiability: 95000,
-              totalIncome: 1200000,
-              taxableIncome: 1050000,
-              refundDue: -8500
+              totalTaxLiability: mockDataResult.calculations.taxLiabilityOld,
+              totalIncome: mockDataResult.calculations.totalIncome,
+              taxableIncome: mockDataResult.calculations.taxableIncome,
+              refundDue: mockDataResult.calculations.refund
             }
           },
-          recommended: 'new',
-          savings: 21500
+          recommended: mockDataResult.calculations.taxLiabilityOld < mockDataResult.calculations.taxLiabilityNew ? 'old' : 'new',
+          savings: Math.abs(mockDataResult.calculations.taxLiabilityOld - mockDataResult.calculations.taxLiabilityNew)
         })
+      } catch (error) {
+        console.error('Error loading mock data:', error)
       } finally {
         setLoading(false)
       }
     }
 
-    fetchTaxSummary()
+    loadMockTaxSummary()
   }, [])
 
   // Animate savings count-up
@@ -350,6 +357,168 @@ export default function TaxSummaryPage() {
               <Send className="h-5 w-5" />
               Finalize & Submit ITR
             </button>
+          </motion.div>
+
+          {/* Detailed Breakdowns */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="mt-8 space-y-6"
+          >
+            {/* Personal Information Summary */}
+            <div className="rounded-2xl backdrop-blur-md border p-6"
+              style={{
+                background: theme === 'dark' ? 'rgba(30, 41, 59, 0.9)' : 'rgba(255, 255, 255, 0.9)',
+                borderColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(37, 99, 235, 0.06)',
+                boxShadow: '0 10px 25px rgba(6, 182, 212, 0.08)'
+              }}
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <User className="h-6 w-6 text-blue-500" />
+                <h3 className="text-xl font-semibold" style={{ color: theme === 'dark' ? '#FFFFFF' : '#0F172A' }}>
+                  Personal Information
+                </h3>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm" style={{ color: theme === 'dark' ? '#94A3B8' : '#475569' }}>Name</p>
+                  <p className="font-semibold">{mockData?.personalInfo?.name || 'N/A'}</p>
+                </div>
+                <div>
+                  <p className="text-sm" style={{ color: theme === 'dark' ? '#94A3B8' : '#475569' }}>PAN</p>
+                  <p className="font-semibold">{mockData?.personalInfo?.pan || 'N/A'}</p>
+                </div>
+                <div>
+                  <p className="text-sm" style={{ color: theme === 'dark' ? '#94A3B8' : '#475569' }}>Date of Birth</p>
+                  <p className="font-semibold">{mockData?.personalInfo?.dateOfBirth ? new Date(mockData.personalInfo.dateOfBirth).toLocaleDateString() : 'N/A'}</p>
+                </div>
+                <div>
+                  <p className="text-sm" style={{ color: theme === 'dark' ? '#94A3B8' : '#475569' }}>Email</p>
+                  <p className="font-semibold">{mockData?.personalInfo?.email || 'N/A'}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Income Sources Breakdown */}
+            <div className="rounded-2xl backdrop-blur-md border p-6"
+              style={{
+                background: theme === 'dark' ? 'rgba(30, 41, 59, 0.9)' : 'rgba(255, 255, 255, 0.9)',
+                borderColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(37, 99, 235, 0.06)',
+                boxShadow: '0 10px 25px rgba(6, 182, 212, 0.08)'
+              }}
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <Briefcase className="h-6 w-6 text-green-500" />
+                <h3 className="text-xl font-semibold" style={{ color: theme === 'dark' ? '#FFFFFF' : '#0F172A' }}>
+                  Income Sources
+                </h3>
+              </div>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center p-3 rounded-lg" style={{ background: theme === 'dark' ? 'rgba(15, 23, 42, 0.5)' : 'rgba(248, 250, 252, 0.8)' }}>
+                  <span>Section 80TTA (Savings Account Interest)</span>
+                  <span className="font-semibold">₹{(mockData?.taxSavings?.section80TTA?.savingsInterest || 0).toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between items-center p-3 rounded-lg" style={{ background: theme === 'dark' ? 'rgba(15, 23, 42, 0.5)' : 'rgba(248, 250, 252, 0.8)' }}>
+                  <span>Taxes Paid (TDS/TCS)</span>
+                  <span className="font-semibold">₹{(mockData?.taxSavings?.taxPayments?.totalTaxesPaid || 0).toLocaleString()}</span>
+                </div>
+                <hr style={{ borderColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)' }} />
+                <div className="flex justify-between items-center p-3">
+                  <span className="font-semibold text-lg">Total Income</span>
+                  <span className="font-bold text-lg text-green-600">₹{(mockData?.calculations?.totalIncome || 0).toLocaleString()}</span>
+                </div>
+                
+                {/* TDS Summary */}
+                <div className="mt-4 p-4 rounded-lg" style={{ background: theme === 'dark' ? 'rgba(30, 41, 59, 0.8)' : 'rgba(241, 245, 249, 0.8)' }}>
+                  <h4 className="font-semibold mb-2" style={{ color: theme === 'dark' ? '#FFFFFF' : '#0F172A' }}>TDS Summary</h4>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span style={{ color: theme === 'dark' ? '#94A3B8' : '#475569' }}>Salary TDS</span>
+                      <span>₹{(mockData?.taxSavings?.taxPayments?.tds?.salaryTds || 0).toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span style={{ color: theme === 'dark' ? '#94A3B8' : '#475569' }}>Interest TDS</span>
+                      <span>₹{(mockData?.taxSavings?.taxPayments?.tds?.interestTds || 0).toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span style={{ color: theme === 'dark' ? '#94A3B8' : '#475569' }}>Other TDS</span>
+                      <span>₹{(mockData?.taxSavings?.taxPayments?.tds?.otherTds || 0).toLocaleString()}</span>
+                    </div>
+                    <hr style={{ borderColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)' }} />
+                    <div className="flex justify-between font-semibold">
+                      <span>Total TDS</span>
+                      <span>₹{(mockData?.taxSavings?.taxPayments?.tds?.totalTds || 0).toLocaleString()}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Tax Savings Breakdown */}
+            <div className="rounded-2xl backdrop-blur-md border p-6"
+              style={{
+                background: theme === 'dark' ? 'rgba(30, 41, 59, 0.9)' : 'rgba(255, 255, 255, 0.9)',
+                borderColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(37, 99, 235, 0.06)',
+                boxShadow: '0 10px 25px rgba(6, 182, 212, 0.08)'
+              }}
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <DollarSign className="h-6 w-6 text-purple-500" />
+                <h3 className="text-xl font-semibold" style={{ color: theme === 'dark' ? '#FFFFFF' : '#0F172A' }}>
+                  Tax Savings & Deductions
+                </h3>
+              </div>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center p-3 rounded-lg" style={{ background: theme === 'dark' ? 'rgba(15, 23, 42, 0.5)' : 'rgba(248, 250, 252, 0.8)' }}>
+                  <span>Section 80C (Investments)</span>
+                  <span className="font-semibold">₹{(mockData?.taxSavings?.section80C?.total80C || 0).toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between items-center p-3 rounded-lg" style={{ background: theme === 'dark' ? 'rgba(15, 23, 42, 0.5)' : 'rgba(248, 250, 252, 0.8)' }}>
+                  <span>Section 80D (Health Insurance)</span>
+                  <span className="font-semibold">₹{(mockData?.taxSavings?.section80D?.total80D || 0).toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between items-center p-3 rounded-lg" style={{ background: theme === 'dark' ? 'rgba(15, 23, 42, 0.5)' : 'rgba(248, 250, 252, 0.8)' }}>
+                  <span>Section 80E (Education Loan Interest)</span>
+                  <span className="font-semibold">₹{(mockData?.taxSavings?.section80E?.principalAmount || 0).toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between items-center p-3 rounded-lg" style={{ background: theme === 'dark' ? 'rgba(15, 23, 42, 0.5)' : 'rgba(248, 250, 252, 0.8)' }}>
+                  <span>Section 80G (Donations)</span>
+                  <span className="font-semibold">₹{(mockData?.taxSavings?.section80G?.donations || 0).toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between items-center p-3 rounded-lg" style={{ background: theme === 'dark' ? 'rgba(15, 23, 42, 0.5)' : 'rgba(248, 250, 252, 0.8)' }}>
+                  <span>Section 80G (Donations)</span>
+                  <span className="font-semibold">₹{(mockData?.taxSavings?.section80G?.donations || 0).toLocaleString()}</span>
+                </div>
+                
+                {/* Detailed 80C Breakdown */}
+                <div className="mt-4 p-4 rounded-lg" style={{ background: theme === 'dark' ? 'rgba(30, 41, 59, 0.8)' : 'rgba(241, 245, 249, 0.8)' }}>
+                  <h4 className="font-semibold mb-2" style={{ color: theme === 'dark' ? '#FFFFFF' : '#0F172A' }}>Section 80C Detailed Breakdown</h4>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span style={{ color: theme === 'dark' ? '#94A3B8' : '#475569' }}>PPF Contribution</span>
+                      <span>₹{section80CDetails.ppf.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span style={{ color: theme === 'dark' ? '#94A3B8' : '#475569' }}>ELSS Mutual Funds</span>
+                      <span>₹{section80CDetails.elss.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span style={{ color: theme === 'dark' ? '#94A3B8' : '#475569' }}>Life Insurance Premium</span>
+                      <span>₹{section80CDetails.lifeInsurance.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span style={{ color: theme === 'dark' ? '#94A3B8' : '#475569' }}>NPS Contribution</span>
+                      <span>₹{section80CDetails.nps.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span style={{ color: theme === 'dark' ? '#94A3B8' : '#475569' }}>Tax Saver FD</span>
+                      <span>₹{section80CDetails.fixedDeposit.toLocaleString()}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </motion.div>
 
           {/* Audit Trail */}

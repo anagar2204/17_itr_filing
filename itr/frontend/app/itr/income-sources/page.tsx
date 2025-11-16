@@ -1,12 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTheme } from '@/components/ThemeProvider'
 import ITRStepper from '../components/ITRStepper'
 import { DollarSign, TrendingUp, Home, Briefcase, Bitcoin, FileText, Check, Plus, ArrowRight, Upload } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
+import { mockIncomeSources } from '@/lib/mockData'
 
 interface IncomeCard {
   id: string
@@ -27,7 +28,7 @@ export default function IncomeSourcesPage() {
       title: 'Salary Income',
       description: 'Upload Form 16 or add salary details manually',
       icon: <Briefcase className="h-6 w-6" />,
-      added: false,
+      added: true, // Auto-populated with mock data
       color: '#16A34A'
     },
     {
@@ -35,7 +36,7 @@ export default function IncomeSourcesPage() {
       title: 'Interest Income',
       description: 'Savings account, FD, and other interest income',
       icon: <DollarSign className="h-6 w-6" />,
-      added: false,
+      added: true, // Auto-populated with mock data
       color: '#06B6D4'
     },
     {
@@ -43,7 +44,7 @@ export default function IncomeSourcesPage() {
       title: 'Capital Gains',
       description: 'Stocks, mutual funds, and F&O trading',
       icon: <TrendingUp className="h-6 w-6" />,
-      added: false,
+      added: true, // Auto-populated with mock data
       color: '#2563EB'
     },
     {
@@ -51,7 +52,7 @@ export default function IncomeSourcesPage() {
       title: 'House Property',
       description: 'Rental income from property',
       icon: <Home className="h-6 w-6" />,
-      added: false,
+      added: true, // Auto-populated with mock data
       color: '#7C3AED'
     },
     {
@@ -59,7 +60,7 @@ export default function IncomeSourcesPage() {
       title: 'Crypto/VDA Income',
       description: 'Virtual Digital Assets income',
       icon: <Bitcoin className="h-6 w-6" />,
-      added: false,
+      added: true, // Auto-populated with mock data
       color: '#F59E0B'
     },
     {
@@ -67,10 +68,21 @@ export default function IncomeSourcesPage() {
       title: 'Other Income',
       description: 'Dividend, gaming, exempt income, etc.',
       icon: <FileText className="h-6 w-6" />,
-      added: false,
+      added: true, // Auto-populated with mock data
       color: '#EF4444'
     }
   ])
+
+  // Auto-populate income sources on component mount
+  useEffect(() => {
+    // Simulate loading mock data
+    const timer = setTimeout(() => {
+      // All income sources are already marked as added above
+      console.log('Income sources auto-populated with mock data:', mockIncomeSources)
+    }, 1000)
+    
+    return () => clearTimeout(timer)
+  }, [])
 
   const handleContinue = () => {
     router.push('/itr/tax-savings')
